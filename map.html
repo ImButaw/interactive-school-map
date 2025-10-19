@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interactive School Map</title>
+<style>
+  body {
+    margin: 0;
+    background: #f2f5f7;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  /* Container for map */
+  #map-container {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+    cursor: grab;
+  }
+
+  /* Zoomable + draggable area */
+  #map {
+    width: 2000px;
+    height: 1200px;
+    transform-origin: center center;
+    transition: transform 0.1s;
+    background: #e6edf1;
+    border: 2px solid #ccc;
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  /* Each room box */
+  .room {
+    position: absolute;
+    border: 2px solid #333;
+    background: #86c5da;
+    color: white;
+    text-align: center;
+    padding-top: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+    .monke {
+    position: absolute;
+    border: 2px solid #333;
+    background: #382b83;
+    color: white;
+    text-align: center;
+    padding-top: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+
+  .room:hover {
+    background: #4aa3c9;
+    transform: scale(1.05);
+  }
+
+  .monke:hover {
+    background: #3027a1;
+    transform: scale(1.05);
+  }
+
+  #info-box {
+    position: fixed;
+    right: 20px;
+    top: 20px;
+    width: 250px;
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  #info-box h2 {
+    margin-top: 0;
+  }
+</style>
+</head>
+<body>
+
+<div id="map-container">
+  <div id="map">
+    <div class="room monke" id="roomA" style="left:100px;top:100px;width:150px;height:100px;">Room A</div>
+    <div class="room monke" id="roomB" style="left:300px;top:100px;width:150px;height:100px;">Room B</div>
+    <div class="room" id="library" style="left:500px;top:250px;width:200px;height:120px;">Library</div>
+    <div class="room" id="canteen" style="left:200px;top:350px;width:180px;height:120px;">Canteen</div>
+  </div>
+</div>
+
+<div id="info-box">
+  <h2>Room Info</h2>
+  <p id="info">Click a room to view details</p>
+</div>
+
+<script>
+const roomInfo = {
+  roomA: { name: "Room A", teacher: "Mr. Cruz", subject: "Math", time: "8:00–9:00 AM" },
+  roomB: { name: "Room B", teacher: "Ms. Torres", subject: "Science", time: "9:00–10:00 AM" },
+  library: { name: "Library", teacher: "Ms. Reyes", subject: "Reading", time: "10:00–11:00 AM" },
+  canteen: { name: "Canteen", teacher: "-", subject: "Break Area", time: "Open All Day" }
+};
+
+document.querySelectorAll(".room").forEach(room => {
+  room.addEventListener("click", e => {
+    e.stopPropagation();
+    const data = roomInfo[room.id];
+    document.getElementById("info").innerHTML = `
+      <strong>${data.name}</strong><br>
+      Teacher: ${data.teacher}<br>
+      Subject: ${data.subject}<br>
+      Time: ${data.time}
+    `;
+  });
+});
+
+// Zoom functionality
+let scale = 1;
+const map = document.getElementById("map");
+
+window.addEventListener("wheel", e => {
+  e.preventDefault();
+  if (e.deltaY < 0) scale *= 1.1;
+  else scale /= 1.1;
+  scale = Math.min(Math.max(0.5, scale), 3);
+  map.style.transform = `scale(${scale}) translate(${offsetX / scale}px, ${offsetY / scale}px)`;
+});
+
+// Drag functionality
+let isDragging = false;
+let startX, startY;
+let offsetX = 0;
+let offsetY = 0;
+
+const container = document.getElementById("map-container");
+
+container.addEventListener("mousedown", e => {
+  isDragging = true;
+  startX = e.clientX - offsetX;
+  startY = e.clientY - offsetY;
+  container.style.cursor = "grabbing";
+});
+
+container.addEventListener("mouseup", () => {
+  isDragging = false;
+  container.style.cursor = "grab";
+});
+
+container.addEventListener("mouseleave", () => {
+  isDragging = false;
+  container.style.cursor = "grab";
+});
+
+container.addEventListener("mousemove", e => {
+  if (!isDragging) return;
+  offsetX = e.clientX - startX;
+  offsetY = e.clientY - startY;
+  map.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+});
+</script>
+
+</body>
+</html>
